@@ -72,6 +72,14 @@ for i in ids:
     for c in it.get('checks', []):
         need(i, c, ['name', 'result'], 'checks.')
         if c.get('result') not in RESULTS: err(i, f"check {c.get('name')}: result must be one of {sorted(RESULTS)}")
+    if it.get('kind') == 'paint':
+        names = {c.get('name'): c.get('result') for c in it.get('checks', [])}
+        for req in ('stock_residue', 'seam_continuity'):
+            if req not in names: err(i, f'paint items must report the {req} check')
+        if it.get('status') != 'concept':
+            if it.get('paint_method') != 'bake_v1': err(i, 'paint items past concept must be made with the seam-safe bake pipeline (paint_method: "bake_v1")')
+            bad = [n for n in ('stock_residue', 'seam_continuity') if names.get(n) != 'pass']
+            if bad: err(i, f'paint items past concept need {bad} passing')
     if it.get('status') in ('validated', 'submitted', 'approved'):
         bad = [c['name'] for c in it.get('checks', []) if c.get('result') != 'pass']
         if bad: err(i, f'status {it["status"]} needs every check passing; not passing: {bad}')

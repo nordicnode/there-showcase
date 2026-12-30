@@ -38,11 +38,14 @@ data/items/<id>/lod0.glb           build items only: LOD0 with its real textures
               "profit_per_sale": 6000, "breakeven_sales": 2, "basis": "why this price", "for_sale": false},
   "listing": {"title": "Aurora Veil Buggy", "description": "What There buyers read. Credit every third-party asset here. No URLs or ads."},
   "rules": [{"rule": "Original artwork, no brand names or logos", "ok": true}],   // ok: true | false | null (not checked yet)
+  "paint_method": "bake_v1",   // paint items: required past concept; set only by the seam-safe bake pipeline
   "notes": "Optional designer notes.",
   "commit": "6136d1c",
   "downloads": [{"label": "Textures (zip)", "file": "textures.zip"}]   // optional, our own files only
 }
 ```
+
+Paint jobs can't leave concept unless they were produced by the bake pipeline (`paint_method: "bake_v1"`) and both `stock_residue` and `seam_continuity` pass. CI enforces this on every push.
 
 Status rules: `validated`, `submitted` and `approved` need every check to pass. Concepts show why they're concepts. `pricing.for_sale` is true only from `validated` onwards.
 
