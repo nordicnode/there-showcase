@@ -16,6 +16,7 @@ const STATUS_HELP = {
 };
 
 const $ = (s, r = document) => r.querySelector(s);
+const set = (s, html) => { const el = $(s); if (el) el.innerHTML = html; return el; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => Number(n).toLocaleString('en-GB');
 const tbucks = n => n == null ? '' : `${fmt(n)} T$`;
@@ -46,18 +47,18 @@ async function renderIndex() {
   const paints = items.filter(i => i.kind === 'paint').length, builds = items.length - paints;
   const ready = items.filter(i => ['validated', 'submitted', 'approved'].includes(i.status)).length;
   const facts = [[items.length, 'Designs'], [paints, 'Paint jobs'], [builds, 'Builds'], [ready, 'Ready to sell']].filter(([n], k) => k === 0 || n > 0);
-  $('#facts').innerHTML = facts.map(([n, l]) => `<div><b>${n}</b>${l}</div>`).join('');
+  set('#facts', facts.map(([n, l]) => `<div><b>${n}</b>${l}</div>`).join(''));
   const params = new URLSearchParams(location.search);
   const state = { kind: params.get('kind') || 'all', status: params.get('status') || 'all' };
   const statuses = ['all', ...STATUS_ORDER.filter(s => items.some(i => i.status === s))];
   const seg = (name, opts, label) => `<div class="seg" role="group" aria-label="${name}">${opts.map(o =>
     `<button data-f="${name}" data-v="${o}" aria-pressed="${state[name] === o}">${esc(label(o))}</button>`).join('')}</div>`;
-  $('#tools').innerHTML = seg('kind', ['all', 'paint', 'build'], o => ({ all: 'All', paint: 'Paint jobs', build: 'Builds' })[o])
-    + seg('status', statuses, o => o === 'all' ? 'Any status' : o[0].toUpperCase() + o.slice(1));
-  $('#tools').addEventListener('click', e => {
+  const tools = set('#tools', seg('kind', ['all', 'paint', 'build'], o => ({ all: 'All', paint: 'Paint jobs', build: 'Builds' })[o])
+    + seg('status', statuses, o => o === 'all' ? 'Any status' : o[0].toUpperCase() + o.slice(1)));
+  tools?.addEventListener('click', e => {
     const b = e.target.closest('button[data-f]'); if (!b) return;
     state[b.dataset.f] = b.dataset.v;
-    $('#tools').querySelectorAll(`button[data-f="${b.dataset.f}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
+    tools.querySelectorAll(`button[data-f="${b.dataset.f}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
     const q = new URLSearchParams(); if (state.kind !== 'all') q.set('kind', state.kind); if (state.status !== 'all') q.set('status', state.status);
     history.replaceState(null, '', q.toString() ? '?' + q : location.pathname);
     draw();
@@ -73,15 +74,15 @@ async function renderIndex() {
   function draw() {
     const shown = items.filter(i => (state.kind === 'all' || i.kind === state.kind) && (state.status === 'all' || i.status === state.status))
       .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
-    $('#count').textContent = `${shown.length} of ${items.length}`;
+    set('#count', `${shown.length} of ${items.length}`);
     const by = {}; shown.forEach(i => (by[i.group in GROUPS ? i.group : 'other'] ||= []).push(i));
-    $('#groups').innerHTML = Object.keys(GROUPS).filter(g => by[g]).map(g => `<section id="${g}">
+    set('#groups', Object.keys(GROUPS).filter(g => by[g]).map(g => `<section id="${g}">
       <div class="bar"><h2>${esc(GROUPS[g].title)}</h2><span class="count">${by[g].length}</span></div>
       ${GROUPS[g].sub ? `<p class="lede">${esc(GROUPS[g].sub)}</p>` : ''}
-      <div class="grid">${by[g].map(card).join('')}</div></section>`).join('') || '<div class="empty">Nothing matches those filters.</div>';
+      <div class="grid">${by[g].map(card).join('')}</div></section>`).join('') || '<div class="empty">Nothing matches those filters.</div>');
   }
   draw();
-  $('#updated').textContent = idx.updated ? `Updated ${date(idx.updated)}` : '';
+  set('#updated', idx.updated ? `Updated ${date(idx.updated)}` : '');
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
