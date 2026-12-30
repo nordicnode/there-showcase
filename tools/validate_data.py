@@ -15,8 +15,10 @@ def image_quality(path):
     Upscaled or blurry renders score low on detail."""
     import numpy as np
     im = Image.open(path).convert('RGB'); a = np.asarray(im, float)
-    bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), axis=0)
-    mask = np.abs(a - bg).sum(2) > 30
+    # Backdrop per row from the outer 6% columns on each side, so a lit floor or a gradient backdrop isn't counted as the model
+    w = a.shape[1]; k = max(8, int(w * .06))
+    bg = np.median(np.concatenate([a[:, :k], a[:, -k:]], axis=1), axis=1, keepdims=True)
+    mask = np.abs(a - bg).sum(2) > 36
     if not mask.any(): return 0.0, 0.0
     xs = np.nonzero(mask)[1]; fill = (xs.max() - xs.min()) / a.shape[1]
     g = im.convert('L'); ga = np.asarray(g, float)
