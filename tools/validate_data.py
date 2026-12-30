@@ -49,7 +49,7 @@ for i in ids:
     if not tt and not m.get('glb'): err(i, 'needs media.turntable or media.glb')
     if tt:
         n = tt.get('count', 0)
-        if n < 24: err(i, f'turntable needs at least 24 frames (has {n}); 72 recommended')
+        if n < 36: err(i, f'turntable needs at least 24 frames (has {n}); 120 recommended')
         sizes = set()
         for k in range(n):
             p = exists(tt['pattern'].replace('{i}', str(k).zfill(tt.get('pad', 2))), f'turntable frame {k}')

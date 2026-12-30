@@ -6,7 +6,7 @@ The site code (`index.html`, `item.html`, `css/`, `js/`, `fonts/`, `tools/`) is 
 data/items.json                    {"updated": "YYYY-MM-DD", "items": ["<id>", ...]}   (display order doesn't matter; the site sorts)
 data/items/<id>/item.json          one item (schema below)
 data/items/<id>/hero.webp          1200x900, 3/4 front, model filling about 75% of the frame, backdrop rgb(184,190,196)
-data/items/<id>/turn/00.webp..71   72 frames, 960x720, same camera distance and backdrop, one full turn, starting at 3/4 front
+data/items/<id>/turn/000.webp..119 120 frames (3° apart, pad 3), 960x720 WebP q80, same camera distance and backdrop, one full turn, starting at 3/4 front
 data/items/<id>/*.webp|png|jpg     gallery images and textures named in item.json
 data/items/<id>/lod0.glb           build items only: LOD0 with its real textures (never for paint jobs on There geometry)
 ```
@@ -24,7 +24,7 @@ data/items/<id>/lod0.glb           build items only: LOD0 with its real textures
   "kit": {"name": "Vehicle Painter", "zip": "vehicle_painter.zip", "product_type": "buggypaint",
           "product_label": "2-Seater Buggy", "base_model": "m00_buggy2.model"},   // base_model required for paint
   "media": {"hero": "hero.webp",
-            "turntable": {"pattern": "turn/{i}.webp", "count": 72, "pad": 2},
+            "turntable": {"pattern": "turn/{i}.webp", "count": 120, "pad": 3},
             "glb": "lod0.glb",                                        // build only
             "gallery": [{"src": "nose_front.webp", "caption": "Nose, front low"}]},
   "textures": [{"file": "t00_body.jpg", "w": 512, "h": 512, "format": "JPEG", "role": "Body (t00_body)"}],

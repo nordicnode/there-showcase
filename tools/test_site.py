@@ -38,11 +38,18 @@ with sync_playwright() as p:
         for i in ids:
             pg = ctx.new_page(); e = check(pg, f'{base}item.html?id={i}', i, size)
             if pg.locator('.spin').count():
-                img = pg.locator('.spin img'); a = img.get_attribute('src')
-                bx = pg.locator('.spin').bounding_box()
+                pg.wait_for_function("!document.querySelector('.spin .load')", timeout=20000)
+                pg.locator('.spin .play').click()
+                pg.wait_for_timeout(300)
+                snap = lambda: pg.evaluate("document.querySelector('.spin canvas').toDataURL('image/png').length + ':' + document.querySelector('.spin canvas').toDataURL('image/png').slice(-200)")
+                a = snap()
+                bx = pg.locator('.spin canvas').bounding_box()
                 pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); pg.mouse.down()
                 pg.mouse.move(bx['x'] + bx['width'] / 2 - 200, bx['y'] + bx['height'] / 2, steps=8); pg.mouse.up()
-                if img.get_attribute('src') == a: e.append('turntable did not turn on drag')
+                pg.wait_for_timeout(300)
+                if snap() == a: e.append('turntable did not turn on drag')
+                if pg.evaluate("(() => { const c = document.querySelector('.spin canvas'); const d = c.getContext('2d').getImageData(c.width/2, c.height/2, 1, 1).data; return d[3]; })()") == 0:
+                    e.append('turntable canvas is blank')
             elif pg.locator('model-viewer').count():
                 pg.wait_for_function("document.querySelector('model-viewer').loaded === true", timeout=15000)
             else: e.append('no viewer on page')
