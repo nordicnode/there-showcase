@@ -164,3 +164,19 @@ footer .wrap{padding:20px 24px;font-size:11px;display:flex;flex-wrap:wrap;gap:8p
 footer a{color:#fff}
 @media(max-width:700px){.hero{min-height:0;padding:28px 0 40px}.hero .panel{padding:20px}.hero h1{font-size:26px}.brand i{display:none}.brand b{font-size:18px}.topbar nav a{padding:8px 6px}.topbar nav a[href*=github]{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Scenery: group banners on the index, a scenic band behind item pages */
+.banner{position:relative;margin:34px 0 14px;border-radius:14px;overflow:hidden;min-height:132px;background-size:cover;background-position:center 58%;display:flex;align-items:flex-end;padding:16px;box-shadow:var(--shadow)}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,36,96,.25),transparent 60%)}
+.banner .tag{position:relative;background:rgba(255,255,255,.94);border-radius:12px;padding:12px 16px;max-width:520px;box-shadow:0 6px 18px rgba(2,36,96,.18)}
+.banner h2{font-size:19px}
+.banner .count{font:normal 12px var(--body);color:var(--ink-3);margin-left:4px}
+.banner p{margin:2px 0 0;color:var(--ink-2);font-size:12px}
+body.scenic main{position:relative}
+body.scenic::before{content:"";position:absolute;left:0;right:0;top:61px;height:360px;z-index:0;background:var(--scene) center 60%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+body.scenic main{z-index:1}
+body.scenic .crumbs{display:inline-block;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 14px;margin:22px 0 16px;box-shadow:0 2px 8px rgba(2,36,96,.15)}
+body.scenic .stage{box-shadow:0 12px 34px rgba(2,36,96,.22)}
+body.scenic .spec{box-shadow:0 12px 34px rgba(2,36,96,.18)}
+@media(max-width:700px){body.scenic::before{height:240px}.banner{min-height:110px}}

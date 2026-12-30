@@ -1,10 +1,10 @@
 /* There Showcase: renders the catalogue from data/items.json and data/items/<id>/item.json. */
 const DATA = 'data/';
 const GROUPS = {
-  buggy2:   { title: '2-Seater Buggy paint jobs', sub: 'Original liveries for the classic 2-Seater Buggy.' },
-  buggy4:   { title: '4-Seater Buggy paint jobs', sub: 'Original liveries for the 4-Seater Buggy.' },
-  furniture:{ title: 'Furniture', sub: 'Builder Kit furniture, modelled and textured from scratch to There\'s budgets.' },
-  other:    { title: 'Other items', sub: '' },
+  buggy2:   { title: '2-Seater Buggy paint jobs', sub: 'Original liveries for the classic 2-Seater Buggy.', scene: 'track' },
+  buggy4:   { title: '4-Seater Buggy paint jobs', sub: 'Original liveries for the 4-Seater Buggy.', scene: 'track' },
+  furniture:{ title: 'Furniture', sub: 'Builder Kit furniture, modelled and textured from scratch to There\'s budgets.', scene: 'deck' },
+  other:    { title: 'Other items', sub: '', scene: 'island' },
 };
 const STATUS_ORDER = ['approved', 'submitted', 'validated', 'detailed', 'concept'];
 const STATUS_HELP = {
@@ -77,8 +77,8 @@ async function renderIndex() {
     set('#count', `${shown.length} of ${items.length}`);
     const by = {}; shown.forEach(i => (by[i.group in GROUPS ? i.group : 'other'] ||= []).push(i));
     set('#groups', Object.keys(GROUPS).filter(g => by[g]).map(g => `<section id="${g}">
-      <div class="bar"><h2>${esc(GROUPS[g].title)}</h2><span class="count">${by[g].length}</span></div>
-      ${GROUPS[g].sub ? `<p class="lede">${esc(GROUPS[g].sub)}</p>` : ''}
+      <div class="banner" style="background-image:url(img/${GROUPS[g].scene}.webp)"><div class="tag"><h2>${esc(GROUPS[g].title)} <span class="count">${by[g].length}</span></h2>
+      ${GROUPS[g].sub ? `<p>${esc(GROUPS[g].sub)}</p>` : ''}</div></div>
       <div class="grid">${by[g].map(card).join('')}</div></section>`).join('') || '<div class="empty">Nothing matches those filters.</div>');
   }
   draw();
@@ -204,6 +204,9 @@ async function renderItem() {
     ${(it.downloads?.length || it.media.glb) ? `<h3>Downloads</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${it.media.glb ? `<a class="pill" href="${media(it.id, it.media.glb)}" download>3D model (GLB)</a>` : ''}${(it.downloads || []).map(d => `<a class="pill ghost" href="${media(it.id, d.file)}" download>${esc(d.label)}</a>`).join('')}</div>` : ''}
     </div></div>`]);
 
+  const scene = (GROUPS[it.group] || GROUPS.other).scene;
+  document.body.style.setProperty('--scene', `url(../img/${scene}.webp)`);
+  document.body.classList.add('scenic');
   main.innerHTML = `
   <div class="crumbs"><a href="./">All designs</a> › <a href="./#${esc(it.group)}">${esc((GROUPS[it.group] || GROUPS.other).title)}</a></div>
   <div class="item">
