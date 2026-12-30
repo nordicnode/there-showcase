@@ -10,6 +10,22 @@ STATUSES = {'concept', 'detailed', 'validated', 'submitted', 'approved'}
 GROUPS = {'buggy2', 'buggy4', 'furniture', 'other'}
 RESULTS = {'pass', 'fail', 'not_run'}
 errors, warns = [], []
+def image_quality(path):
+    """Object fill (share of frame width) and native detail (mean loss on a half-res round trip, object pixels only).
+    Upscaled or blurry renders score low on detail."""
+    import numpy as np
+    im = Image.open(path).convert('RGB'); a = np.asarray(im, float)
+    bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), axis=0)
+    mask = np.abs(a - bg).sum(2) > 30
+    if not mask.any(): return 0.0, 0.0
+    xs = np.nonzero(mask)[1]; fill = (xs.max() - xs.min()) / a.shape[1]
+    g = im.convert('L'); ga = np.asarray(g, float)
+    d = np.asarray(g.resize((g.width // 2, g.height // 2), Image.LANCZOS).resize(g.size, Image.LANCZOS), float)
+    return float(fill), float(np.abs(ga - d)[mask].mean())
+
+MIN_DETAIL = 1.2   # calibrated against upscaled renders (0.4-0.6); a native supersampled render scores well above
+MIN_FILL = 0.6
+
 def err(i, m): errors.append(f'{i}: {m}')
 def warn(i, m): warns.append(f'{i}: {m}')
 def need(i, obj, keys, where=''):
@@ -53,6 +69,12 @@ for i in ids:
         for x in vw:
             p = exists(x.get('src', ''), 'view')
             if p and Image.open(p).size != (1200, 900): err(i, f"view {x.get('src')} must be 1200x900 (is {Image.open(p).size})")
+            elif p:
+                fill, det = image_quality(p)
+                gate = err if it.get('status') != 'concept' else warn
+                if det < MIN_DETAIL: gate(i, f"view {x.get('src')} looks soft or upscaled (detail {det:.2f} < {MIN_DETAIL}); render at 2x and downsample")
+                if fill < MIN_FILL and 'close' not in (x.get('label') or '').lower() and 'top' not in (x.get('label') or '').lower():
+                    gate(i, f"view {x.get('src')}: model fills only {fill:.0%} of the width (min {MIN_FILL:.0%})")
     if tt:
         n = tt.get('count', 0)
         if n < 36: err(i, f'turntable needs at least 24 frames (has {n}); 120 recommended')

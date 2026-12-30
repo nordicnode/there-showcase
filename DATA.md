@@ -60,3 +60,10 @@ Orbit at 3/4 height, camera fitted to the model's bounding box, the same distanc
 1 Front three-quarter (right), 2 Front, 3 Front three-quarter (left), 4 Left side, 5 Rear three-quarter (left), 6 Rear, 7 Rear three-quarter (right), 8 Right side,
 then 9 Top down, 10 Low front (hero detail), 11 Close-up of the main graphic, 12 Close-up of the second detail (rear or side).
 Label each view in item.json. The site cross-fades between them and auto-advances slowly. Builds also ship lod0.glb for a live 3D view.
+
+## Render quality (enforced by tools/validate_data.py; hard errors once an item is past concept)
+- Render at 2400x1800 and downsample to 1200x900 with Lanczos. Never upscale. The detail score must be ≥ 1.2.
+- The model fills ≥ 60% of the frame width in orbit views. Fit the camera to the bounding box using a 50–70 mm lens, not a wide angle.
+- Lighting: a soft studio HDRI (Poly Haven CC0, logged in ASSETS.csv) plus a key and a rim light. AgX view transform, medium-high contrast, a soft contact shadow on the floor, and a gentle gradient backdrop of rgb(184,190,196).
+- Textures: Linear filtering with mipmaps, never Closest. Show the in-world texture size honestly (no AI upscaling of textures). Smooth shading where the stock model is smooth.
+- EEVEE Next with 64+ samples, raytracing on, and AO. WebP at q90.
