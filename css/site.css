@@ -196,3 +196,4 @@ body.scenic .spec{box-shadow:0 12px 34px rgba(2,36,96,.18)}
 .views .strip button{flex:none;width:76px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--stage);opacity:.75}
 .views .strip button[aria-current=true]{border-color:var(--orange);opacity:1}
 .views .strip img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.views .label:empty,.views .label[hidden]{display:none}
