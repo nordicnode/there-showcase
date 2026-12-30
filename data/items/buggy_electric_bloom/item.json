@@ -1,0 +1,122 @@
+{
+  "id": "buggy_electric_bloom",
+  "title": "Electric Bloom",
+  "kind": "paint",
+  "status": "concept",
+  "date": "2026-12-30",
+  "group": "buggy2",
+  "summary": "Deep plum shell with layered petals pulsing coral to tangerine to cream over teal leaf strokes.",
+  "kit": {
+    "name": "Vehicle Painter",
+    "zip": "vehicle_painter.zip",
+    "product_type": "buggypaint",
+    "product_label": "2-Seater Buggy",
+    "base_model": "m00_buggy2.model"
+  },
+  "media": {
+    "hero": "hero.webp",
+    "turntable": {
+      "pattern": "turn/{i}.webp",
+      "count": 36,
+      "pad": 2
+    },
+    "gallery": [
+      {
+        "src": "buggy2_electric_bloom_front_low.webp",
+        "caption": "Nose, front low"
+      },
+      {
+        "src": "buggy2_electric_bloom_threequarter_low.webp",
+        "caption": "Nose, three-quarter low"
+      }
+    ]
+  },
+  "textures": [
+    {
+      "file": "t00_buggy_electric_bloom.png",
+      "w": 512,
+      "h": 512,
+      "format": "PNG (preview)",
+      "role": "Body (t00_body)"
+    },
+    {
+      "file": "t01_window_electric_bloom.png",
+      "w": 256,
+      "h": 128,
+      "format": "PNG (preview)",
+      "role": "Window (t01_window)"
+    }
+  ],
+  "texture_budget": {
+    "max_count": 3,
+    "max_px": 327680
+  },
+  "checks": [
+    {
+      "name": "stock_residue",
+      "result": "pass",
+      "detail": "0 stock texels left"
+    },
+    {
+      "name": "seam_continuity",
+      "result": "fail",
+      "detail": "4 of 14 seams over dE 25"
+    }
+  ],
+  "assets": [],
+  "notes": "Painted in 3D space, so graphics wrap across panels. Published as a concept until every gate is green; the delivery JPEGs and baked shading layer come in the detail pass.",
+  "commit": "6136d1c",
+  "palette": [
+    "#2b2c31",
+    "#151019",
+    "#2f2227",
+    "#d87f34",
+    "#4e3533",
+    "#a24d35"
+  ],
+  "pricing": {
+    "currency": "T$",
+    "usd_rate": 1800,
+    "submission_fee": 9850,
+    "wholesale": 8850,
+    "suggested_price": 14850,
+    "profit_per_sale": 6000,
+    "breakeven_sales": 2,
+    "basis": "Developer buggy paints list at 13,850 to 30,000 T$ in There Auctions (checked 29 Dec 2026); 14,850 T$ sits at the accessible end for a new designer.",
+    "for_sale": false
+  },
+  "listing": {
+    "title": "Electric Bloom Buggy",
+    "description": "Deep plum shell with layered petals pulsing coral to tangerine to cream over teal leaf strokes. All artwork is original."
+  },
+  "rules": [
+    {
+      "rule": "Original artwork, no brand names or logos",
+      "ok": true
+    },
+    {
+      "rule": "No copied pop-culture designs, celebrities or third-party names",
+      "ok": true
+    },
+    {
+      "rule": "Third-party assets CC0 or properly licensed, and credited in the description",
+      "ok": true
+    },
+    {
+      "rule": "Textures in JPEG or PNG at the exact product sizes",
+      "ok": null
+    },
+    {
+      "rule": "No reused There client textures or models",
+      "ok": true
+    },
+    {
+      "rule": "Not marked as a test item; name, description and image match the product",
+      "ok": true
+    },
+    {
+      "rule": "Content suitable for everyone: no adult, violent, drug or hateful material",
+      "ok": true
+    }
+  ]
+}
