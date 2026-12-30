@@ -6,7 +6,7 @@ The site code (`index.html`, `item.html`, `css/`, `js/`, `fonts/`, `tools/`) is 
 data/items.json                    {"updated": "YYYY-MM-DD", "items": ["<id>", ...]}   (display order doesn't matter; the site sorts)
 data/items/<id>/item.json          one item (schema below)
 data/items/<id>/hero.webp          1200x900, 3/4 front, model filling about 75% of the frame, backdrop rgb(184,190,196)
-data/items/<id>/turn/000.webp..119 120 frames (3° apart, pad 3), 960x720 WebP q80, same camera distance and backdrop, one full turn, starting at 3/4 front
+data/items/<id>/views/00.webp..   8 to 16 stills (12 recommended), 1200x900 WebP q85, same backdrop and lighting (see View set below), same camera distance and backdrop, one full turn, starting at 3/4 front
 data/items/<id>/*.webp|png|jpg     gallery images and textures named in item.json
 data/items/<id>/lod0.glb           build items only: LOD0 with its real textures (never for paint jobs on There geometry)
 ```
@@ -24,9 +24,9 @@ data/items/<id>/lod0.glb           build items only: LOD0 with its real textures
   "kit": {"name": "Vehicle Painter", "zip": "vehicle_painter.zip", "product_type": "buggypaint",
           "product_label": "2-Seater Buggy", "base_model": "m00_buggy2.model"},   // base_model required for paint
   "media": {"hero": "hero.webp",
-            "turntable": {"pattern": "turn/{i}.webp", "count": 120, "pad": 3},
+            "views": [{"src": "views/00.webp", "label": "Front three-quarter"}],   // first view = hero angle
             "glb": "lod0.glb",                                        // build only
-            "gallery": [{"src": "nose_front.webp", "caption": "Nose, front low"}]},
+            },
   "textures": [{"file": "t00_body.jpg", "w": 512, "h": 512, "format": "JPEG", "role": "Body (t00_body)"}],
   "texture_budget": {"max_count": 3, "max_px": 327680},            // from price.cgi for the product type
   "geometry": {"lods": [{"name": "LOD0", "verts": 168, "verts_budget": 200, "tris": 84, "tris_budget": 100, "distance": 25}],
@@ -54,3 +54,9 @@ Status rules: `validated`, `submitted` and `approved` need every check to pass. 
 2. `python3 tools/validate_data.py` must exit 0.
 3. `python3 tools/test_site.py --shots /tmp/shots` must exit 0 (Playwright + Chromium). Look at the screenshots.
 4. Commit only `data/` and push. Don't edit the site code; ask Hark for changes.
+
+## View set (12 stills, rendered with EEVEE in one script call)
+Orbit at 3/4 height, camera fitted to the model's bounding box, the same distance for all:
+1 Front three-quarter (right), 2 Front, 3 Front three-quarter (left), 4 Left side, 5 Rear three-quarter (left), 6 Rear, 7 Rear three-quarter (right), 8 Right side,
+then 9 Top down, 10 Low front (hero detail), 11 Close-up of the main graphic, 12 Close-up of the second detail (rear or side).
+Label each view in item.json. The site cross-fades between them and auto-advances slowly. Builds also ship lod0.glb for a live 3D view.

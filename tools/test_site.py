@@ -50,6 +50,13 @@ with sync_playwright() as p:
                 if snap() == a: e.append('turntable did not turn on drag')
                 if pg.evaluate("(() => { const c = document.querySelector('.spin canvas'); const d = c.getContext('2d').getImageData(c.width/2, c.height/2, 1, 1).data; return d[3]; })()") == 0:
                     e.append('turntable canvas is blank')
+            elif pg.locator('.views').count():
+                first = pg.locator('.views .strip button').count()
+                if first < 8: e.append(f'only {first} views')
+                pg.locator('.views .play').click()
+                pg.locator('.views .strip button').nth(2).click(); pg.wait_for_timeout(900)
+                if pg.locator('.views .strip button').nth(2).get_attribute('aria-current') != 'true': e.append('view strip did not switch view')
+                if pg.evaluate("[...document.querySelectorAll('.views .frame img')].some(i => i.classList.contains('on') && i.naturalWidth > 0)") is False: e.append('view image did not load')
             elif pg.locator('model-viewer').count():
                 pg.wait_for_function("document.querySelector('model-viewer').loaded === true", timeout=15000)
             else: e.append('no viewer on page')

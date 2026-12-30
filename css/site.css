@@ -180,3 +180,19 @@ body.scenic .crumbs{display:inline-block;background:rgba(255,255,255,.92);border
 body.scenic .stage{box-shadow:0 12px 34px rgba(2,36,96,.22)}
 body.scenic .spec{box-shadow:0 12px 34px rgba(2,36,96,.18)}
 @media(max-width:700px){body.scenic::before{height:240px}.banner{min-height:110px}}
+
+/* Angle viewer */
+.views:focus{outline:none}
+.views .frame{position:relative;aspect-ratio:4/3;overflow:hidden;touch-action:pan-y}
+.views .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease;user-select:none;-webkit-user-drag:none}
+.views .frame img.on{opacity:1}
+.views .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--navy);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2);opacity:0;transition:opacity .2s}
+.views:hover .nav,.views:focus-within .nav{opacity:1}
+@media(hover:none){.views .nav{opacity:1}}
+.views .prev{left:12px}.views .next{right:12px}
+.views .play{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--navy);cursor:pointer;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.views .label{position:absolute;left:12px;bottom:14px;background:rgba(2,36,96,.75);color:#fff;font-size:11px;font-weight:bold;padding:5px 10px;border-radius:999px}
+.views .strip{display:flex;gap:6px;padding:8px;background:rgba(255,255,255,.7);overflow-x:auto;scrollbar-width:thin}
+.views .strip button{flex:none;width:76px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--stage);opacity:.75}
+.views .strip button[aria-current=true]{border-color:var(--orange);opacity:1}
+.views .strip img{width:100%;aspect-ratio:4/3;object-fit:cover}

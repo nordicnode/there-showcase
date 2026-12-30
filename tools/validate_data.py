@@ -46,7 +46,13 @@ for i in ids:
         w, hh = Image.open(h).size
         if (w, hh) != (1200, 900): err(i, f'hero must be 1200x900 (is {w}x{hh})')
     tt = m.get('turntable')
-    if not tt and not m.get('glb'): err(i, 'needs media.turntable or media.glb')
+    vw = m.get('views') or []
+    if not tt and not vw and not m.get('glb'): err(i, 'needs media.views (8 to 16 angles) or media.glb')
+    if vw:
+        if not 8 <= len(vw) <= 16: err(i, f'views: use 8 to 16 angles (has {len(vw)})')
+        for x in vw:
+            p = exists(x.get('src', ''), 'view')
+            if p and Image.open(p).size != (1200, 900): err(i, f"view {x.get('src')} must be 1200x900 (is {Image.open(p).size})")
     if tt:
         n = tt.get('count', 0)
         if n < 36: err(i, f'turntable needs at least 24 frames (has {n}); 120 recommended')

@@ -15,19 +15,46 @@
   },
   "media": {
     "hero": "hero.webp",
-    "turntable": {
-      "pattern": "turn/{i}.webp",
-      "count": 36,
-      "pad": 2
-    },
-    "gallery": [
+    "views": [
       {
-        "src": "buggy2_ember_lattice_front_low.webp",
-        "caption": "Nose, front low"
+        "src": "views/00.webp",
+        "label": ""
       },
       {
-        "src": "buggy2_ember_lattice_threequarter_low.webp",
-        "caption": "Nose, three-quarter low"
+        "src": "views/01.webp",
+        "label": ""
+      },
+      {
+        "src": "views/02.webp",
+        "label": ""
+      },
+      {
+        "src": "views/03.webp",
+        "label": ""
+      },
+      {
+        "src": "views/04.webp",
+        "label": ""
+      },
+      {
+        "src": "views/05.webp",
+        "label": ""
+      },
+      {
+        "src": "views/06.webp",
+        "label": ""
+      },
+      {
+        "src": "views/07.webp",
+        "label": ""
+      },
+      {
+        "src": "views/08.webp",
+        "label": "Nose, front low"
+      },
+      {
+        "src": "views/09.webp",
+        "label": "Nose, three-quarter low"
       }
     ]
   },

@@ -139,6 +139,38 @@ function turntable(host, it) {
   })(last);
 }
 
+
+/* ---------- Angle viewer: a dozen good views, cross-faded, slow auto-advance ---------- */
+function angleViewer(host, it) {
+  const v = it.media.views, n = v.length, src = k => media(it.id, v[k].src);
+  host.innerHTML = `<div class="views" tabindex="0" role="region" aria-label="${esc(it.title)} views. Use the arrow keys to change view.">
+      <div class="frame"><img class="a" alt="" src="${src(0)}"><img class="b" alt="" src="${src(0)}">
+        <button class="nav prev" type="button" aria-label="Previous view">‹</button><button class="nav next" type="button" aria-label="Next view">›</button>
+        <button class="play" type="button" aria-label="Pause">❚❚</button><span class="label"></span></div>
+      <div class="strip">${v.map((x, k) => `<button type="button" data-k="${k}" aria-label="${esc(x.label || 'View ' + (k + 1))}"><img loading="lazy" src="${src(k)}" alt=""></button>`).join('')}</div></div>`;
+  const root = $('.views', host), A = $('img.a', root), B = $('img.b', root), label = $('.label', root), btn = $('.play', root), strip = $('.strip', root);
+  v.forEach((_, k) => { const im = new Image(); im.src = src(k); });           // preload
+  let cur = 0, front = A, back = B, timer = null, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(k) {
+    k = (k + n) % n; if (k === cur && front.src.endsWith(v[k].src)) return;
+    back.src = src(k); back.alt = v[k].label || `${it.title}, view ${k + 1}`;
+    const swap = () => { back.classList.add('on'); front.classList.remove('on'); [front, back] = [back, front]; };
+    back.decode ? back.decode().then(swap, swap) : swap();
+    cur = k; label.textContent = v[k].label || ''; label.hidden = !v[k].label;
+    strip.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', i === k));
+    strip.children[k]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }
+  const setAuto = a => { auto = a; btn.textContent = a ? '❚❚' : '►'; btn.setAttribute('aria-label', a ? 'Pause' : 'Play'); clearInterval(timer); if (a) timer = setInterval(() => show(cur + 1), 3200); };
+  const user = k => { setAuto(false); show(k); };
+  A.classList.add('on'); show(0); setAuto(auto);
+  $('.prev', root).onclick = () => user(cur - 1); $('.next', root).onclick = () => user(cur + 1); btn.onclick = () => setAuto(!auto);
+  strip.onclick = e => { const b = e.target.closest('button[data-k]'); if (b) user(+b.dataset.k); };
+  root.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') user(cur - 1); if (e.key === 'ArrowRight') user(cur + 1); });
+  let x0 = null; const fr = $('.frame', root);
+  fr.addEventListener('pointerdown', e => { if (!e.target.closest('button')) x0 = e.clientX; });
+  fr.addEventListener('pointerup', e => { if (x0 != null && Math.abs(e.clientX - x0) > 40) user(cur + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+}
+
 /* ---------- Item ---------- */
 function meter(label, used, max) {
   const pct = max ? Math.min(100, used / max * 100) : 0;
@@ -233,7 +265,8 @@ async function renderItem() {
     stage.innerHTML = `<model-viewer src="${media(it.id, it.media.glb)}" poster="${media(it.id, it.media.hero)}" alt="${esc(it.title)} 3D model"
       camera-controls auto-rotate auto-rotate-delay="2500" rotation-per-second="15deg" shadow-intensity="0.8" exposure="1.05" interaction-prompt="none"
       camera-orbit="35deg 70deg auto"></model-viewer>`;
-  } else turntable(stage, it);
+  } else if (it.media.views?.length) angleViewer(stage, it);
+  else if (it.media.turntable) turntable(stage, it);
   main.addEventListener('click', e => {
     const f = e.target.closest('figure[data-src]'); if (f) return lightbox(f.dataset.src, f.dataset.cap, !!f.dataset.px);
     const c = e.target.closest('button[data-c]'); if (c) navigator.clipboard?.writeText(c.dataset.c).then(() => toast(`Copied ${c.dataset.c}`));
